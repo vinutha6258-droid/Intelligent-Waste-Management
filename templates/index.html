@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intelligent Waste Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">♻</span>
+      <div>
+        <b>EcoTrack</b>
+        <small>Waste Management</small>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-link active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav-link" data-page="bins">▤ <span>Bin Monitoring</span></button>
+      <button class="nav-link" data-page="collections">♧ <span>Collections</span></button>
+      <button class="nav-link" data-page="workers">♙ <span>Workers</span></button>
+      <button class="nav-link" data-page="history">◷ <span>Collection History</span></button>
+      <button class="nav-link" data-page="alerts">⚑ <span>Alerts</span></button>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="pulse"></span> Simulation environment
+      <small>No physical sensors connected</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">WASTE OPERATIONS / VVCE</p>
+        <h1 id="pageTitle">Dashboard Overview</h1>
+      </div>
+
+      <div class="top-actions">
+        <span class="live-label">
+          <span class="pulse"></span> System online
+        </span>
+
+        <span id="adminUsername">Admin</span>
+
+        <button class="btn btn-light" id="refreshBtn" type="button">
+          ↻ Refresh
+        </button>
+
+        <button class="btn btn-light" id="logoutBtn" type="button">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="welcome">
+        <div>
+          <h2>Good day, Administrator</h2>
+          <p>Monitor bins, coordinate workers and manage waste collection from one place.</p>
+        </div>
+        <span class="date-chip" id="todayLabel"></span>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-icon green">▤</span>
+          <p>Total bins</p>
+          <strong id="totalBins">0</strong>
+          <small>Registered locations</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon red">⚑</span>
+          <p>Full bins</p>
+          <strong id="fullBins">0</strong>
+          <small>90% fill level or above</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon amber">◴</span>
+          <p>Pending collections</p>
+          <strong id="pendingCount">0</strong>
+          <small>Awaiting collection</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon blue">✓</span>
+          <p>Completed collections</p>
+          <strong id="completedCount">0</strong>
+          <small>Successfully collected</small>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Bin fill overview</h3>
+              <p>Latest simulated readings</p>
+            </div>
+            <button class="text-btn" data-goto="bins">View all →</button>
+          </div>
+          <div id="overviewBins" class="overview-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Priority alerts</h3>
+              <p>Bins requiring attention</p>
+            </div>
+            <button class="text-btn" data-goto="alerts">View all →</button>
+          </div>
+          <div id="overviewAlerts" class="alert-list"></div>
+        </section>
+      </div>
+
+      <section class="panel simulation-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Sensor simulation control</h3>
+            <p>Test manual readings or generate automatic simulated readings.</p>
+          </div>
+          <span class="simulation-tag">SIMULATED DATA</span>
+        </div>
+
+        <div class="simulation-controls">
+          <label>
+            Choose bin
+            <select id="manualBin"></select>
+          </label>
+
+          <label>
+            Fill level (%)
+            <input type="number" id="manualLevel" min="0" max="100" value="75">
+          </label>
+
+          <button class="btn btn-primary" id="manualUpdate" type="button">
+            Update reading
+          </button>
+
+          <button class="btn btn-secondary" id="autoStep" type="button">
+            Generate automatic readings
+          </button>
+        </div>
+
+        <p class="helper">
+          Automatic simulation increases each bin by a small random amount when you click the button. It does not run in the background.
+        </p>
+      </section>
+    </section>
+
+    <section class="page" id="page-bins">
+      <div class="section-intro">
+        <div>
+          <h2>Bin monitoring</h2>
+          <p>View and update the simulated fill level for each location.</p>
+        </div>
+        <span class="simulation-tag">SIMULATED SENSOR DATA</span>
+      </div>
+      <div id="binsGrid" class="bins-grid"></div>
+    </section>
+
+    <section class="page" id="page-collections">
+      <div class="section-intro">
+        <div>
+          <h2>Collection management</h2>
+          <p>Assign workers to bins that have reached at least 70% fill level.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Create collection task</h3>
+            <p>Select an eligible bin and an available worker.</p>
+          </div>
+        </div>
+
+        <form id="assignForm" class="form-grid">
+          <label>
+            Waste bin
+            <select id="assignBin" required></select>
+          </label>
+
+          <label>
+            Assign worker
+            <select id="assignWorker" required></select>
+          </label>
+
+          <button class="btn btn-primary" type="submit">
+            ＋ Assign collection
+          </button>
+        </form>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Collection tasks</h3>
+            <p>Track pending and completed assignments.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Bin location</th>
+                <th>Worker</th>
+                <th>Status</th>
+                <th>Assigned</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="collectionsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="page" id="page-workers">
+      <div class="section-intro">
+        <div>
+          <h2>Worker management</h2>
+          <p>Add and manage the waste collection team.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Add a worker</h3>
+            <p>Register a collection worker and create their login account.</p>
+          </div>
+        </div>
+
+        <form id="workerForm" class="form-grid">
+          <label>
+            Worker name
+            <input id="workerName" placeholder="Enter worker name" required maxlength="80">
+          </label>
+
+          <label>
+            Phone number
+            <input id="workerPhone" placeholder="Optional contact number" maxlength="20">
+          </label>
+
+          <label>
+            Username
+            <input id="workerUsername" placeholder="Create login username" required maxlength="50">
+          </label>
+
+          <label>
+            Password
+            <input id="workerPassword" type="password" placeholder="Create login password" required minlength="8">
+          </label>
+
+          <button class="btn btn-primary" type="submit">
+            ＋ Add worker
+          </button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Registered workers</h3>
+            <p>People available for collection assignments.</p>
+          </div>
+        </div>
+        <div id="workersGrid" class="workers-grid"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-history">
+      <div class="section-intro">
+        <div>
+          <h2>Collection history</h2>
+          <p>Review completed waste collection activities.</p>
+        </div>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Bin location</th>
+                <th>Worker</th>
+                <th>Assigned date</th>
+                <th>Completed date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="page" id="page-alerts">
+      <div class="section-intro">
+        <div>
+          <h2>Alerts and priorities</h2>
+          <p>Bins at 70% or above are flagged for collection planning.</p>
+        </div>
+      </div>
+      <div id="alertsGrid" class="alerts-grid"></div>
+    </section>
+
+    <footer>
+      EcoTrack · Intelligent Waste Management Platform
+      <span>Software simulation project</span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

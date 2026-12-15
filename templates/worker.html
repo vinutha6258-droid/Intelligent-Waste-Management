@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack | Worker Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">♻️</span>
+            <div>
+                <b>EcoTrack</b>
+                <small>Worker Portal</small>
+            </div>
+        </div>
+
+        <nav>
+            <a class="nav-link active" href="#tasks">
+                <span>📋</span> My Tasks
+            </a>
+        </nav>
+
+        <div class="sidebar-note">
+            <span class="pulse"></span> Worker Account
+            <small>Assigned collection tasks</small>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKER PORTAL</p>
+                <h1>My Dashboard</h1>
+            </div>
+
+            <div class="top-actions">
+                <span class="live-label" id="workerUsername">
+                    Welcome, Worker
+                </span>
+
+                <button class="btn btn-light" id="logoutBtn" type="button">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <h2>My Collection Tasks</h2>
+                <p>View and complete the waste collection tasks assigned to you.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span class="stat-icon green">📋</span>
+                <p>Total Assigned Tasks</p>
+                <strong id="totalTasks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon amber">⏳</span>
+                <p>Pending Tasks</p>
+                <strong id="pendingTasks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon blue">✓</span>
+                <p>Completed Tasks</p>
+                <strong id="completedTasks">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-icon green">♻️</span>
+                <p>My Role</p>
+                <strong style="font-size:19px">Worker</strong>
+            </article>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>My Assigned Collections</h3>
+                    <p>Only your assigned tasks are displayed here.</p>
+                </div>
+
+                <button class="btn btn-secondary" id="workerRefreshBtn" type="button">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Bin Location</th>
+                            <th>Fill Level</th>
+                            <th>Status</th>
+                            <th>Assigned Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="taskTable">
+                        <tr>
+                            <td colspan="6">Loading your tasks...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="toast" class="toast" role="status"></div>
+
+        <footer>
+            <span>EcoTrack Intelligent Waste Management</span>
+            <span>Worker Portal</span>
+        </footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/worker.js') }}"></script>
+</body>
+</html>

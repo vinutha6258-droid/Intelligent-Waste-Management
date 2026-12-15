@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack | Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: #f1f6f2;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 38px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .login-brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-brand .logo {
+            font-size: 42px;
+        }
+
+        .login-brand h1 {
+            margin: 8px 0;
+            font-size: 25px;
+            color: var(--green-dark);
+        }
+
+        .login-brand p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .login-form {
+            display: grid;
+            gap: 17px;
+        }
+
+        .login-form label {
+            display: grid;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .login-form input {
+            padding: 13px;
+            font-size: 13px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .login-error {
+            display: none;
+            background: #fff0f0;
+            color: #b83232;
+            border: 1px solid #f4cccc;
+            padding: 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <main class="login-card">
+
+        <div class="login-brand">
+            <div class="logo">♻️</div>
+            <h1>EcoTrack</h1>
+            <p>Intelligent Waste Management Platform</p>
+        </div>
+
+        <div id="loginError" class="login-error"></div>
+
+        <form class="login-form" id="loginForm">
+
+            <label>
+                Username
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter your username"
+                    required
+                    autocomplete="username"
+                >
+            </label>
+
+            <label>
+                Password
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+            </label>
+
+            <button
+                class="btn btn-primary login-btn"
+                id="loginButton"
+                type="submit"
+            >
+                Login to EcoTrack
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            Secure access for administrators and workers.
+        </div>
+
+    </main>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const loginError = document.getElementById("loginError");
+        const loginButton = document.getElementById("loginButton");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            loginError.style.display = "none";
+            loginButton.disabled = true;
+            loginButton.textContent = "Logging in...";
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch("/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Login failed.");
+                }
+
+                // Store this login only in the current browser tab.
+                sessionStorage.setItem("ecoTrackToken", data.token);
+                sessionStorage.setItem("ecoTrackRole", data.role);
+                sessionStorage.setItem("ecoTrackUsername", data.username);
+
+                if (data.role === "admin") {
+                    window.location.href = "/admin";
+                } else if (data.role === "worker") {
+                    window.location.href = "/worker";
+                } else {
+                    throw new Error("Unknown account role.");
+                }
+
+            } catch (error) {
+                loginError.textContent = error.message;
+                loginError.style.display = "block";
+
+                loginButton.disabled = false;
+                loginButton.textContent = "Login to EcoTrack";
+            }
+        });
+    </script>
+
+</body>
+</html>
