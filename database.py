@@ -13,7 +13,6 @@ SEED_BINS = [
 SEED_WORKERS = [
     ("Ramesh", "9000000001"),
     ("Suresh", "9000000002"),
-    ("Mahesh", "9000000003"),
 ]
 
 
@@ -86,6 +85,20 @@ def init_db(app):
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         """)
+
+        # Add assigned_fill_level without deleting existing records.
+        columns = [
+            row["name"]
+            for row in db.execute(
+                "PRAGMA table_info(collections)"
+            ).fetchall()
+        ]
+
+        if "assigned_fill_level" not in columns:
+            db.execute("""
+                ALTER TABLE collections
+                ADD COLUMN assigned_fill_level INTEGER
+            """)
 
         # Add sample bins only if the table is empty.
         if db.execute("SELECT COUNT(*) FROM bins").fetchone()[0] == 0:

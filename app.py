@@ -438,9 +438,13 @@ def create_app(test_config=None):
             ), 409
 
         cur = db.execute("""
-            INSERT INTO collections(bin_id, worker_id)
-            VALUES (?, ?)
-        """, (bin_id, worker_id))
+            INSERT INTO collections(
+                bin_id,
+                worker_id,
+                assigned_fill_level
+            )
+            VALUES (?, ?, ?)
+        """, (bin_id, worker_id, bin_row["fill_level"]))
 
         db.commit()
 

@@ -22,7 +22,6 @@ function requireWorker() {
     return true;
 }
 
-// API request with authentication token
 async function api(url, options = {}) {
     const token = getToken();
 
@@ -46,7 +45,7 @@ async function api(url, options = {}) {
     if (response.status === 401) {
         clearTabLogin();
         window.location.href = "/login";
-        throw new Error("Your login session has expired. Please log in again.");
+        throw new Error("Your login session has expired.");
     }
 
     if (response.status === 403) {
@@ -60,7 +59,6 @@ async function api(url, options = {}) {
     return data;
 }
 
-// Display notification
 function showToast(message) {
     const toast = document.getElementById("toast");
 
@@ -72,7 +70,6 @@ function showToast(message) {
     }, 3000);
 }
 
-// Escape HTML content
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -83,7 +80,24 @@ function escapeHTML(value) {
     })[character]);
 }
 
-// Load worker's assigned tasks
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value.replace(" ", "T") + "Z");
+
+    if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+    }
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
 async function loadTasks() {
     const table = document.getElementById("taskTable");
 
@@ -91,8 +105,14 @@ async function loadTasks() {
         const tasks = await api("/api/my-tasks");
 
         const total = tasks.length;
-        const pending = tasks.filter(task => task.status === "Pending").length;
-        const completed = tasks.filter(task => task.status === "Completed").length;
+
+        const pending = tasks.filter(
+            task => task.collection_status === "Pending"
+        ).length;
+
+        const completed = tasks.filter(
+            task => task.collection_status === "Completed"
+        ).length;
 
         document.getElementById("totalTasks").textContent = total;
         document.getElementById("pendingTasks").textContent = pending;
@@ -108,24 +128,32 @@ async function loadTasks() {
         }
 
         table.innerHTML = tasks.map(task => {
-            const statusClass = task.status === "Completed"
+            const isCompleted =
+                task.collection_status === "Completed";
+
+            const statusClass = isCompleted
                 ? "status-completed"
                 : "status-pending";
 
             return `
                 <tr>
                     <td>#${task.id}</td>
+
                     <td>${escapeHTML(task.location)}</td>
-                    <td>${task.fill_level}%</td>
+
+                    <td>${escapeHTML(task.fill_level)}%</td>
+
                     <td>
                         <span class="${statusClass}">
-                            ${escapeHTML(task.status)}
+                            ${escapeHTML(task.collection_status)}
                         </span>
                     </td>
-                    <td>${escapeHTML(task.assigned_at)}</td>
+
+                    <td>${formatDate(task.assigned_date)}</td>
+
                     <td>
                         ${
-                            task.status === "Pending"
+                            !isCompleted
                             ? `<button class="btn btn-primary"
                                 onclick="completeTask(${task.id})">
                                 Mark Completed
@@ -146,16 +174,16 @@ async function loadTasks() {
     }
 }
 
-// Complete an assigned collection task
 async function completeTask(taskId) {
     if (!confirm("Are you sure you have completed this collection?")) {
         return;
     }
 
     try {
-        const result = await api(`/api/my-tasks/${taskId}/complete`, {
-            method: "PUT"
-        });
+        const result = await api(
+            `/api/my-tasks/${taskId}/complete`,
+            { method: "PUT" }
+        );
 
         showToast(result.message || "Task completed successfully.");
 
@@ -166,11 +194,9 @@ async function completeTask(taskId) {
     }
 }
 
-// Make function available to inline HTML onclick
 window.completeTask = completeTask;
 window.loadTasks = loadTasks;
 
-// Logout only this tab
 async function logoutTab() {
     const token = getToken();
 
@@ -191,18 +217,16 @@ async function logoutTab() {
     }
 }
 
-// Initialize worker dashboard
 async function initializeWorker() {
-    if (!requireWorker()) {
-        return;
-    }
+    if (!requireWorker()) return;
 
     try {
         const user = await api("/api/me");
 
         if (user.role !== "worker") {
             clearTabLogin();
-            window.location.href = user.role === "admin" ? "/admin" : "/login";
+            window.location.href =
+                user.role === "admin" ? "/admin" : "/login";
             return;
         }
 
@@ -216,7 +240,6 @@ async function initializeWorker() {
     }
 }
 
-// Button events
 document.addEventListener("DOMContentLoaded", () => {
     const logoutButton = document.getElementById("logoutBtn");
     const refreshButton = document.getElementById("workerRefreshBtn");
